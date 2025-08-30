@@ -1,0 +1,48 @@
+https://apn-checklists.s3.amazonaws.com/competency/data-and-analytics/consulting/CwDeMHw3L.html
+
+
+
+
+
+AWS Data and Analytics Competency Program Prerequisites - These requirements will be validated by the AWS Competency program team before scheduling a technical validation.
+
+Common AWS Partner Practice Requirements - These requirements validate the mechanisms and organizational practices in place to ensure the AWS Partner is able to consistently deliver high quality customer outcomes for AWS projects.
+
+Data and Analytics Practice Requirements - These requirements validate the AWS Partner's overall capabilities related to delivering Data and Analytics solutions for customers on AWS.
+
+Common Customer Example Requirements - These requirements validate that the architectural designs and implementation details of each of the provided customer examples follow best practices defined in the AWS documentation and other resources such as the AWS Well-Architected Framework.
+
+Data and Analytics Customer Example Requirements - These requirements validate whether the provided customer examples demonstrate Data and Analytics-specific best practices and align with the target customer use cases for this AWS Competency.
+
+1.0 
+Program Guidelines (done)
+Services Path Membership
+AWS Partner Tier
+
+2.0
+Production Data and Analytics AWS Customer Examples (4)
+Publicly Available Customer Examples (2)
+
+3.0
+AWS Partner Microsite 
+AWS Data and Analytics Services Public Content (3)
+
+4.0
+AWS Partner Self-Assessment (review with AWS PDR/PDM/SA)
+
+5.0
+
+AWS Data and Analytics Services Certified Personnel (tough) (4) (waive ?)
+
+AWS Service Delivery (Amazon EMR, Amazon Kinesis, Amazon Redshift, Amazon QuickSight, and Amazon DynamoDB) (Either 1)
+
+AWS Non-Disclosure Agreement
+AWS Data and Analytics Services Expertise (Atleast one) (we have)
+AWS Data and Analytics Practice Plan
+Launched Opportunities (4) (R)
+
+=====================================================
+
+List of things to submit (additional items)
+
+=====================================================

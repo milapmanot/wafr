@@ -1,0 +1,655 @@
+{
+  "Resources": {
+    "MainProcessStepFunctionLambdaRole959775AB": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "lambda.amazonaws.com"
+              }
+            }
+          ],
+          "Version": "2012-10-17"
+        },
+        "RoleName": "xbrl-process-file-lambda-role"
+      },
+      "Metadata": {
+        "aws:cdk:path": "PipelineStack/PipelineDeployStage/ComputeStack/MainProcessStepFunction/LambdaRole/Role/Resource"
+      }
+    },
+    "MainProcessStepFunctionLambdaRoleDefaultPolicy69DE7E8B": {
+      "Type": "AWS::IAM::Policy",
+      "Properties": {
+        "PolicyDocument": {
+          "Statement": [
+            {
+              "Action": [
+                "dynamodb:GetItem",
+                "dynamodb:UpdateItem",
+                "dynamodb:PutItem"
+              ],
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "arn:aws:dynamodb:",
+                    {
+                      "Ref": "AWS::Region"
+                    },
+                    ":",
+                    {
+                      "Ref": "AWS::AccountId"
+                    },
+                    ":table/ticker-quarterly-statuses"
+                  ]
+                ]
+              }
+            },
+            {
+              "Action": [
+                "logs:CreateLogGroup",
+                "logs:CreateLogStream",
+                "logs:PutLogEvents"
+              ],
+              "Effect": "Allow",
+              "Resource": "*"
+            },
+            {
+              "Action": [
+                "s3:GetObject",
+                "s3:HeadObject"
+              ],
+              "Effect": "Allow",
+              "Resource": [
+                "arn:aws:s3:::digital-alpha-xbrl-source-files",
+                "arn:aws:s3:::digital-alpha-xbrl-source-files/*"
+              ]
+            },
+            {
+              "Action": [
+                "s3:GetObject",
+                "s3:HeadObject"
+              ],
+              "Effect": "Allow",
+              "Resource": [
+                "arn:aws:s3:::digital-alpha-ticker-config-files",
+                "arn:aws:s3:::digital-alpha-ticker-config-files/*"
+              ]
+            },
+            {
+              "Action": [
+                "s3:GetObject",
+                "s3:PutObject",
+                "s3:HeadObject"
+              ],
+              "Effect": "Allow",
+              "Resource": [
+                "arn:aws:s3:::digital-alpha-xbrl-staging-files",
+                "arn:aws:s3:::digital-alpha-xbrl-staging-files/*"
+              ]
+            }
+          ],
+          "Version": "2012-10-17"
+        },
+        "PolicyName": "MainProcessStepFunctionLambdaRoleDefaultPolicy69DE7E8B",
+        "Roles": [
+          {
+            "Ref": "MainProcessStepFunctionLambdaRole959775AB"
+          }
+        ]
+      },
+      "Metadata": {
+        "aws:cdk:path": "PipelineStack/PipelineDeployStage/ComputeStack/MainProcessStepFunction/LambdaRole/Role/DefaultPolicy/Resource"
+      }
+    },
+    "MainProcessStepFunctionStepFunctionRoleD1D13F94": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "Service": {
+                  "Fn::Join": [
+                    "",
+                    [
+                      "states.",
+                      {
+                        "Ref": "AWS::Region"
+                      },
+                      ".amazonaws.com"
+                    ]
+                  ]
+                }
+              }
+            }
+          ],
+          "Version": "2012-10-17"
+        },
+        "RoleName": "xbrl-process-step-function-role"
+      },
+      "Metadata": {
+        "aws:cdk:path": "PipelineStack/PipelineDeployStage/ComputeStack/MainProcessStepFunction/StepFunctionRole/Resource"
+      }
+    },
+    "MainProcessStepFunctionStepFunctionRoleDefaultPolicy9EB6BBD6": {
+      "Type": "AWS::IAM::Policy",
+      "Properties": {
+        "PolicyDocument": {
+          "Statement": [
+            {
+              "Action": "lambda:InvokeFunction",
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::GetAtt": [
+                  "MainProcessStepFunctionxbrlintermediatefilegeneratorAFD825D0",
+                  "Arn"
+                ]
+              }
+            },
+            {
+              "Action": "lambda:InvokeFunction",
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::GetAtt": [
+                  "MainProcessStepFunctionxbrlpresentationfilegenerator77D29267",
+                  "Arn"
+                ]
+              }
+            },
+            {
+              "Action": "lambda:InvokeFunction",
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::GetAtt": [
+                  "MainProcessStepFunctiontickerstagingfilegeneratorFA1D3251",
+                  "Arn"
+                ]
+              }
+            },
+            {
+              "Action": "lambda:InvokeFunction",
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::GetAtt": [
+                  "MainProcessStepFunctiontickerfinalfilegeneratorEE6C31E6",
+                  "Arn"
+                ]
+              }
+            }
+          ],
+          "Version": "2012-10-17"
+        },
+        "PolicyName": "MainProcessStepFunctionStepFunctionRoleDefaultPolicy9EB6BBD6",
+        "Roles": [
+          {
+            "Ref": "MainProcessStepFunctionStepFunctionRoleD1D13F94"
+          }
+        ]
+      },
+      "Metadata": {
+        "aws:cdk:path": "PipelineStack/PipelineDeployStage/ComputeStack/MainProcessStepFunction/StepFunctionRole/DefaultPolicy/Resource"
+      }
+    },
+    "MainProcessStepFunctionxbrlintermediatefilegeneratorAFD825D0": {
+      "Type": "AWS::Lambda::Function",
+      "Properties": {
+        "Code": {
+          "S3Bucket": {
+            "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
+          },
+          "S3Key": "177b4713fa6186304dd95d8b57df45a42b1249ea85a76874f93859f6d1a80a9b.zip"
+        },
+        "Role": {
+          "Fn::GetAtt": [
+            "MainProcessStepFunctionLambdaRole959775AB",
+            "Arn"
+          ]
+        },
+        "FunctionName": "xbrl-intermediate-file-generator",
+        "Handler": "index.handler",
+        "MemorySize": 1024,
+        "Runtime": "python3.7",
+        "Timeout": 300
+      },
+      "DependsOn": [
+        "MainProcessStepFunctionLambdaRoleDefaultPolicy69DE7E8B",
+        "MainProcessStepFunctionLambdaRole959775AB"
+      ],
+      "Metadata": {
+        "aws:cdk:path": "PipelineStack/PipelineDeployStage/ComputeStack/MainProcessStepFunction/xbrl-intermediate-file-generator/Resource",
+        "aws:asset:path": "../asset.177b4713fa6186304dd95d8b57df45a42b1249ea85a76874f93859f6d1a80a9b",
+        "aws:asset:property": "Code"
+      }
+    },
+    "MainProcessStepFunctionxbrlpresentationfilegenerator77D29267": {
+      "Type": "AWS::Lambda::Function",
+      "Properties": {
+        "Code": {
+          "S3Bucket": {
+            "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
+          },
+          "S3Key": "041de1d1e6c3223c4261d30adad0e78a34887f73fc8ce945377675f5aa7feb2f.zip"
+        },
+        "Role": {
+          "Fn::GetAtt": [
+            "MainProcessStepFunctionLambdaRole959775AB",
+            "Arn"
+          ]
+        },
+        "FunctionName": "xbrl-presentation-file-generator",
+        "Handler": "index.handler",
+        "MemorySize": 1024,
+        "Runtime": "python3.7",
+        "Timeout": 300
+      },
+      "DependsOn": [
+        "MainProcessStepFunctionLambdaRoleDefaultPolicy69DE7E8B",
+        "MainProcessStepFunctionLambdaRole959775AB"
+      ],
+      "Metadata": {
+        "aws:cdk:path": "PipelineStack/PipelineDeployStage/ComputeStack/MainProcessStepFunction/xbrl-presentation-file-generator/Resource",
+        "aws:asset:path": "../asset.041de1d1e6c3223c4261d30adad0e78a34887f73fc8ce945377675f5aa7feb2f",
+        "aws:asset:property": "Code"
+      }
+    },
+    "MainProcessStepFunctiontickerstagingfilegeneratorFA1D3251": {
+      "Type": "AWS::Lambda::Function",
+      "Properties": {
+        "Code": {
+          "S3Bucket": {
+            "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
+          },
+          "S3Key": "110b518bdf99491d742ae10abb88eca8648a675afcf271dfe929d74f980d8695.zip"
+        },
+        "Role": {
+          "Fn::GetAtt": [
+            "MainProcessStepFunctionLambdaRole959775AB",
+            "Arn"
+          ]
+        },
+        "FunctionName": "ticker-staging-file-generator",
+        "Handler": "index.handler",
+        "MemorySize": 1024,
+        "Runtime": "python3.7",
+        "Timeout": 300
+      },
+      "DependsOn": [
+        "MainProcessStepFunctionLambdaRoleDefaultPolicy69DE7E8B",
+        "MainProcessStepFunctionLambdaRole959775AB"
+      ],
+      "Metadata": {
+        "aws:cdk:path": "PipelineStack/PipelineDeployStage/ComputeStack/MainProcessStepFunction/ticker-staging-file-generator/Resource",
+        "aws:asset:path": "../asset.110b518bdf99491d742ae10abb88eca8648a675afcf271dfe929d74f980d8695",
+        "aws:asset:property": "Code"
+      }
+    },
+    "MainProcessStepFunctionChromeDriver3D93A6A8": {
+      "Type": "AWS::Lambda::LayerVersion",
+      "Properties": {
+        "Content": {
+          "S3Bucket": {
+            "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
+          },
+          "S3Key": "a4268829586d613a974ef4ad07152e97a0f397f09fc42f6e1ce9d76b7512cd8b.zip"
+        },
+        "CompatibleRuntimes": [
+          "python3.7"
+        ],
+        "Description": "Chrome Driver layer"
+      },
+      "Metadata": {
+        "aws:cdk:path": "PipelineStack/PipelineDeployStage/ComputeStack/MainProcessStepFunction/ChromeDriver/Resource",
+        "aws:asset:path": "../asset.a4268829586d613a974ef4ad07152e97a0f397f09fc42f6e1ce9d76b7512cd8b",
+        "aws:asset:property": "Content"
+      }
+    },
+    "MainProcessStepFunctiontickerfinalfilegeneratorEE6C31E6": {
+      "Type": "AWS::Lambda::Function",
+      "Properties": {
+        "Code": {
+          "S3Bucket": {
+            "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
+          },
+          "S3Key": "a6765b1e1da52824ef032b4c788c1268231ee3933738d15c4743d98c5171b773.zip"
+        },
+        "Role": {
+          "Fn::GetAtt": [
+            "MainProcessStepFunctionLambdaRole959775AB",
+            "Arn"
+          ]
+        },
+        "FunctionName": "ticker-final-file-generator",
+        "Handler": "index.handler",
+        "MemorySize": 1024,
+        "Runtime": "python3.7",
+        "Timeout": 300
+      },
+      "DependsOn": [
+        "MainProcessStepFunctionLambdaRoleDefaultPolicy69DE7E8B",
+        "MainProcessStepFunctionLambdaRole959775AB"
+      ],
+      "Metadata": {
+        "aws:cdk:path": "PipelineStack/PipelineDeployStage/ComputeStack/MainProcessStepFunction/ticker-final-file-generator/Resource",
+        "aws:asset:path": "../asset.a6765b1e1da52824ef032b4c788c1268231ee3933738d15c4743d98c5171b773",
+        "aws:asset:property": "Code"
+      }
+    },
+    "MainProcessStepFunctionProcessStateMachine23672A39": {
+      "Type": "AWS::StepFunctions::StateMachine",
+      "Properties": {
+        "RoleArn": {
+          "Fn::GetAtt": [
+            "MainProcessStepFunctionStepFunctionRoleD1D13F94",
+            "Arn"
+          ]
+        },
+        "DefinitionString": {
+          "Fn::Join": [
+            "",
+            [
+              "{\"StartAt\":\"Xbrl Interim File\",\"States\":{\"Xbrl Interim File\":{\"Next\":\"Xbrl Presentation File\",\"Retry\":[{\"ErrorEquals\":[\"Lambda.ServiceException\",\"Lambda.AWSLambdaException\",\"Lambda.SdkClientException\"],\"IntervalSeconds\":2,\"MaxAttempts\":6,\"BackoffRate\":2}],\"Type\":\"Task\",\"ResultPath\":\"$.guid\",\"Resource\":\"arn:",
+              {
+                "Ref": "AWS::Partition"
+              },
+              ":states:::lambda:invoke\",\"Parameters\":{\"FunctionName\":\"",
+              {
+                "Fn::GetAtt": [
+                  "MainProcessStepFunctionxbrlintermediatefilegeneratorAFD825D0",
+                  "Arn"
+                ]
+              },
+              "\",\"Payload.$\":\"$\"}},\"Xbrl Presentation File\":{\"Next\":\"Ticker Staging File\",\"Retry\":[{\"ErrorEquals\":[\"Lambda.ServiceException\",\"Lambda.AWSLambdaException\",\"Lambda.SdkClientException\"],\"IntervalSeconds\":2,\"MaxAttempts\":6,\"BackoffRate\":2}],\"Type\":\"Task\",\"ResultPath\":\"$.guid\",\"Resource\":\"arn:",
+              {
+                "Ref": "AWS::Partition"
+              },
+              ":states:::lambda:invoke\",\"Parameters\":{\"FunctionName\":\"",
+              {
+                "Fn::GetAtt": [
+                  "MainProcessStepFunctionxbrlpresentationfilegenerator77D29267",
+                  "Arn"
+                ]
+              },
+              "\",\"Payload.$\":\"$\"}},\"Ticker Staging File\":{\"Next\":\"Ticker Final File\",\"Retry\":[{\"ErrorEquals\":[\"Lambda.ServiceException\",\"Lambda.AWSLambdaException\",\"Lambda.SdkClientException\"],\"IntervalSeconds\":2,\"MaxAttempts\":6,\"BackoffRate\":2}],\"Type\":\"Task\",\"ResultPath\":\"$.guid\",\"Resource\":\"arn:",
+              {
+                "Ref": "AWS::Partition"
+              },
+              ":states:::lambda:invoke\",\"Parameters\":{\"FunctionName\":\"",
+              {
+                "Fn::GetAtt": [
+                  "MainProcessStepFunctiontickerstagingfilegeneratorFA1D3251",
+                  "Arn"
+                ]
+              },
+              "\",\"Payload.$\":\"$\"}},\"Ticker Final File\":{\"End\":true,\"Retry\":[{\"ErrorEquals\":[\"Lambda.ServiceException\",\"Lambda.AWSLambdaException\",\"Lambda.SdkClientException\"],\"IntervalSeconds\":2,\"MaxAttempts\":6,\"BackoffRate\":2}],\"Type\":\"Task\",\"ResultPath\":\"$.guid\",\"Resource\":\"arn:",
+              {
+                "Ref": "AWS::Partition"
+              },
+              ":states:::lambda:invoke\",\"Parameters\":{\"FunctionName\":\"",
+              {
+                "Fn::GetAtt": [
+                  "MainProcessStepFunctiontickerfinalfilegeneratorEE6C31E6",
+                  "Arn"
+                ]
+              },
+              "\",\"Payload.$\":\"$\"}}},\"TimeoutSeconds\":300}"
+            ]
+          ]
+        },
+        "StateMachineName": "xbrl-parse-state-machine"
+      },
+      "DependsOn": [
+        "MainProcessStepFunctionStepFunctionRoleDefaultPolicy9EB6BBD6",
+        "MainProcessStepFunctionStepFunctionRoleD1D13F94"
+      ],
+      "Metadata": {
+        "aws:cdk:path": "PipelineStack/PipelineDeployStage/ComputeStack/MainProcessStepFunction/ProcessStateMachine/Resource"
+      }
+    },
+    "CDKMetadata": {
+      "Type": "AWS::CDK::Metadata",
+      "Properties": {
+        "Analytics": "v2:deflate64:H4sIAAAAAAAAA11PQU4DMQx8S+9ZlwAHuEErISEVCS0Sd5N12zS7CYqdoirK39mkFao4ecZjj8catH6Am8UT/nBnBrfMJkSC/CFonFoHzxKTEfXMTDI3d9bv1Hrre+KQoqGK56nBig2+qOqSLU6Q+zA2sdX3MFpzqvSMihpx+hoQ8kvypq5W7Q9v8ETxkyJfhGteFN91WNMwtFAzh1UyjmSFTIqFvrcXI+4E2TFs2rFXfwzu30B7VOgNzd76lveal1KUDwPBgZdHfQ/6EW4XB7a2i8mLnQj6c/0FSGbHtEYBAAA="
+      },
+      "Metadata": {
+        "aws:cdk:path": "PipelineStack/PipelineDeployStage/ComputeStack/CDKMetadata/Default"
+      },
+      "Condition": "CDKMetadataAvailable"
+    }
+  },
+  "Conditions": {
+    "CDKMetadataAvailable": {
+      "Fn::Or": [
+        {
+          "Fn::Or": [
+            {
+              "Fn::Equals": [
+                {
+                  "Ref": "AWS::Region"
+                },
+                "af-south-1"
+              ]
+            },
+            {
+              "Fn::Equals": [
+                {
+                  "Ref": "AWS::Region"
+                },
+                "ap-east-1"
+              ]
+            },
+            {
+              "Fn::Equals": [
+                {
+                  "Ref": "AWS::Region"
+                },
+                "ap-northeast-1"
+              ]
+            },
+            {
+              "Fn::Equals": [
+                {
+                  "Ref": "AWS::Region"
+                },
+                "ap-northeast-2"
+              ]
+            },
+            {
+              "Fn::Equals": [
+                {
+                  "Ref": "AWS::Region"
+                },
+                "ap-south-1"
+              ]
+            },
+            {
+              "Fn::Equals": [
+                {
+                  "Ref": "AWS::Region"
+                },
+                "ap-southeast-1"
+              ]
+            },
+            {
+              "Fn::Equals": [
+                {
+                  "Ref": "AWS::Region"
+                },
+                "ap-southeast-2"
+              ]
+            },
+            {
+              "Fn::Equals": [
+                {
+                  "Ref": "AWS::Region"
+                },
+                "ca-central-1"
+              ]
+            },
+            {
+              "Fn::Equals": [
+                {
+                  "Ref": "AWS::Region"
+                },
+                "cn-north-1"
+              ]
+            },
+            {
+              "Fn::Equals": [
+                {
+                  "Ref": "AWS::Region"
+                },
+                "cn-northwest-1"
+              ]
+            }
+          ]
+        },
+        {
+          "Fn::Or": [
+            {
+              "Fn::Equals": [
+                {
+                  "Ref": "AWS::Region"
+                },
+                "eu-central-1"
+              ]
+            },
+            {
+              "Fn::Equals": [
+                {
+                  "Ref": "AWS::Region"
+                },
+                "eu-north-1"
+              ]
+            },
+            {
+              "Fn::Equals": [
+                {
+                  "Ref": "AWS::Region"
+                },
+                "eu-south-1"
+              ]
+            },
+            {
+              "Fn::Equals": [
+                {
+                  "Ref": "AWS::Region"
+                },
+                "eu-west-1"
+              ]
+            },
+            {
+              "Fn::Equals": [
+                {
+                  "Ref": "AWS::Region"
+                },
+                "eu-west-2"
+              ]
+            },
+            {
+              "Fn::Equals": [
+                {
+                  "Ref": "AWS::Region"
+                },
+                "eu-west-3"
+              ]
+            },
+            {
+              "Fn::Equals": [
+                {
+                  "Ref": "AWS::Region"
+                },
+                "me-south-1"
+              ]
+            },
+            {
+              "Fn::Equals": [
+                {
+                  "Ref": "AWS::Region"
+                },
+                "sa-east-1"
+              ]
+            },
+            {
+              "Fn::Equals": [
+                {
+                  "Ref": "AWS::Region"
+                },
+                "us-east-1"
+              ]
+            },
+            {
+              "Fn::Equals": [
+                {
+                  "Ref": "AWS::Region"
+                },
+                "us-east-2"
+              ]
+            }
+          ]
+        },
+        {
+          "Fn::Or": [
+            {
+              "Fn::Equals": [
+                {
+                  "Ref": "AWS::Region"
+                },
+                "us-west-1"
+              ]
+            },
+            {
+              "Fn::Equals": [
+                {
+                  "Ref": "AWS::Region"
+                },
+                "us-west-2"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "Parameters": {
+    "BootstrapVersion": {
+      "Type": "AWS::SSM::Parameter::Value<String>",
+      "Default": "/cdk-bootstrap/hnb659fds/version",
+      "Description": "Version of the CDK Bootstrap resources in this environment, automatically retrieved from SSM Parameter Store."
+    }
+  },
+  "Rules": {
+    "CheckBootstrapVersion": {
+      "Assertions": [
+        {
+          "Assert": {
+            "Fn::Not": [
+              {
+                "Fn::Contains": [
+                  [
+                    "1",
+                    "2",
+                    "3",
+                    "4",
+                    "5"
+                  ],
+                  {
+                    "Ref": "BootstrapVersion"
+                  }
+                ]
+              }
+            ]
+          },
+          "AssertDescription": "CDK bootstrap stack version 6 required. Please run 'cdk bootstrap' with a recent version of the CDK CLI."
+        }
+      ]
+    }
+  }
+}

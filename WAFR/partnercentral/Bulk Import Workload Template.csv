@@ -1,0 +1,4 @@
+ARN
+arn:aws:wellarchitected:Region:AWSAccountID:workload/WorkloadID1
+arn:aws:wellarchitected:Region:AWSAccountID:workload/WorkloadID2
+arn:aws:wellarchitected:Region:AWSAccountID:workload/WorkloadID3

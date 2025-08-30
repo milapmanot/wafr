@@ -1,0 +1,47 @@
+https://apn-checklists.s3.amazonaws.com/competency/financial-services/consulting/CWNIstW4j.html
+
+
+AWS Financial Services Competency Program Prerequisites - These requirements will be validated by the AWS Competency program team before scheduling a technical validation.
+
+Common AWS Partner Practice Requirements - These requirements validate the mechanisms and organizational practices in place to ensure the AWS Partner is able to consistently deliver high quality customer outcomes for AWS projects.
+
+Financial Services Practice Requirements - These requirements validate the AWS Partner's overall capabilities related to delivering Financial Services solutions for customers on AWS.
+
+Common Customer Example Requirements - These requirements validate that the architectural designs and implementation details of each of the provided customer examples follow best practices defined in the AWS documentation and other resources such as the AWS Well-Architected Framework.
+
+Financial Services Customer Example Requirements - These requirements validate whether the provided customer examples demonstrate Financial Services-specific best practices and align with the target customer use cases for this AWS Competency.
+
+
+1.0 
+Program Guidelines (done)
+Services Path Membership
+AWS Partner Tier
+
+2.0
+Production Financial Services AWS Customer Examples (4)
+Publicly Available Customer Examples (1)
+
+3.0
+AWS Partner Microsite 
+AWS Financial Services Public Content (3)
+
+4.0
+AWS Partner Self-Assessment (review with AWS PDR/PDM/SA)
+
+5.0
+AWS Financial Services Competencies Requirement 
+(DevOps, Machine Learning, or Migration Competency )
+
+AWS Financial Services Customer Examples
+AWS Financial Services Certified Personnel (tough)
+AWS Partner Financial Services Practice and AWS Offerings/Solutions (2) (?)
+Partner Focus Region 
+
+Global, EMEA, LATAM, APAC, JAPAC, China, NA, or country-specific
+Partner will be regional if they have 3+ offices in region, global if they have 3 regions, or for dedicated country they should have a country-specific office (1+ office in country).
+
+=====================================================
+
+List of things to submit (additional items)
+
+=====================================================
